@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidewatch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<style>
+:root{--sea:#0b3c49;--foam:#eef5f4;--card:#fff;--ink:#102a32;--mute:#587078;--up:#0e8c7b;--down:#e2583e;--line:#d5e5e3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--foam);color:var(--ink)}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}h1{font-size:44px;font-weight:800}h2{font-size:20px;margin:28px 0 10px}
+header{background:var(--sea);color:#fff;padding:26px 0 84px}.wrap{max-width:1080px;margin:auto;padding:0 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}header p{margin:0;color:#b9d8da}
+.seg{display:flex;background:#ffffff1c;border-radius:99px;padding:4px}.seg button{border:0;background:none;color:#fff;font:inherit;padding:7px 16px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--sea);font-weight:600}button:focus-visible{outline:3px solid #f2b544}
+#brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:-64px}
+.tank{position:relative;overflow:hidden;height:140px;border:2px solid #fff;border-radius:14px 14px 28px 28px;background:var(--card);text-align:left;padding:12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 8px 20px #0b3c4926}
+.tank i{position:absolute;left:0;right:0;bottom:0;background:#a9ded5;transition:height .6s}
+.tank i:before{content:"";position:absolute;left:0;right:0;top:-7px;height:8px;background:radial-gradient(circle at 10px 10px,#a9ded5 10px,#0000 11px) 0 0/20px 8px}
+.tank span{position:relative;display:block}.tank .big{font-size:30px}.tank[aria-pressed=true]{border-color:#f2b544;border-width:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.stats .big{font-size:34px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+small,.mute{color:var(--mute)}.pos{color:var(--up)}.neg{color:var(--down)}
+#trend{display:flex;align-items:stretch;gap:3px;height:180px}#trend div{flex:1;display:flex;flex-direction:column}
+#trend s{flex:1;display:flex;align-items:flex-end}#trend s+s{align-items:flex-start;border-top:1px solid var(--ink)}#trend b{display:block;width:100%}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+.review{border-left:5px solid var(--line);margin:0 0 8px}.review.pos{border-left-color:var(--up)}.review.neg{border-left-color:var(--down)}.review p{margin:4px 0 0;color:var(--ink);overflow-wrap:anywhere}
+.alert{background:#fdebe6;border-color:var(--down);margin-top:14px}.alert p{margin:6px 0 0}.lv{font-weight:600}.lv.Low{color:var(--up)}.lv.Medium{color:#9a6700}.lv.High{color:var(--down)}footer{padding:30px 0}
+.seg.tabs{margin:14px 0 0;background:#ffffff14}nav{display:flex;gap:10px;flex-wrap:wrap}
+.say{font-size:18px;border-left:6px solid #f2b544;margin-top:14px}
+.row{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;margin:7px 0}
+.bar{display:flex;height:20px;border-radius:99px;overflow:hidden;background:var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:5px}
+.heat td{text-align:center}.heat td:first-child{text-align:left}
+.emo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.emo button{border:2px solid var(--line);border-bottom:6px solid var(--c);background:var(--card);border-radius:14px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.emo button[aria-pressed=true]{border-color:var(--c);background:#f6fbfa}.emo .big{display:block;font-size:28px}
+svg{width:100%;height:auto;display:block}dt{font-weight:600}dd{margin:0 0 8px;color:var(--mute)}
+</style>
+<header><div class="wrap"><div><h1>Tidewatch</h1><p>How shoppers feel about each app, over the last 30 days</p></div>
+<nav><div class="seg" id="source"></div></nav></div><div class="wrap"><div class="seg tabs" id="tabs" style="width:max-content;max-width:100%"></div></div></header>
+<main class="wrap">
+<div id="brands"></div>
+<section id="overview">
+<div class="panel say" id="say"></div>
+<div class="panel alert" id="alert" role="alert" hidden></div>
+<h2 id="reptitle">Reputation</h2><div class="panel"><div class="stats" id="rep"></div><small>Reputation score (0–100, higher is better) uses 30 days of stars and wording. Risk score (0–100, higher is worse) uses the last 7 days of negative reviews, 1–2★ ratings and angry or worried wording. Under 30 is Low, 60 or more is High.</small></div>
+<h2 id="title">Loading…</h2><div class="panel stats" id="stats"></div><small id="note"></small>
+<h2>Daily mood</h2><div class="panel"><div id="trend"></div><small>Above the line: share of positive reviews. Below: share of negative. Hover a day for numbers.</small></div>
+<h2>What people complain about</h2><div class="panel" id="complaints"></div>
+<h2>How to read this</h2><dl class="panel"><dt>Positive, neutral, negative</dt><dd>The overall tone of a review’s words. Stars are counted separately.</dd><dt>Emotion</dt><dd>The strongest feeling found in the words. Short or unfamiliar wording shows as Unclear.</dd><dt>Complaint topic</dt><dd>A subject mentioned in a negative review. One review can mention several.</dd></dl>
+</section>
+<section id="compare" hidden>
+<h2>Reputation and risk</h2><div class="panel scroll"><table id="risktable"></table></div>
+<h2>Overall sentiment</h2><div class="panel" id="rank"></div>
+<h2>Positive share day by day</h2><div class="panel"><div class="legend" id="linekey"></div><div id="lines"></div></div>
+<h2>Emotions by brand</h2><div class="panel scroll"><table class="heat" id="emoheat"></table><small>Share of each brand’s reviews. Darker means more common.</small></div>
+<h2>Complaints by brand</h2><div class="panel scroll"><table class="heat" id="topheat"></table><small>Share of each brand’s negative reviews that mention the topic.</small></div>
+</section>
+<section id="feelings" hidden>
+<h2 id="etitle"></h2><p class="mute">Select a feeling to read those reviews. Select it again to see all.</p><div class="emo" id="emo"></div>
+<h2>Emotion mix</h2><div class="panel"><div class="bar" id="mix" style="height:34px"></div><div class="legend" id="emokey" style="margin-top:10px"></div></div>
+<h2>Latest reviews</h2><div id="feed"></div>
+</section>
+<footer class="mute">Card water level shows the share of positive reviews.</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),pct=(a,n)=>n?Math.round(100*a/n):0,num=v=>v?v.toFixed(2):'–';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const names={all:'Both stores',play:'Google Play',appstore:'App Store'},tabs={overview:'Overview',compare:'Comparison',feelings:'Emotions'};
+const col={Flipkart:'#2874f0',Amazon:'#e8890c',Meesho:'#9f2089',Myntra:'#e0356b',Ajio:'#2c4152',Nykaa:'#0e8c7b',Savana:'#8a6d1d'};
+const ecol={Happy:'#f2b544',Trust:'#0e8c7b',Angry:'#d93a2b',Frustrated:'#ee7b30',Disappointed:'#6a68b0',Worried:'#3f8fc4',Unclear:'#b8c6c8'};
+let brand='Flipkart',source='all',tab='overview',emotion='';
+const btns=(o,key,cur)=>Object.entries(o).map(([k,v])=>`<button data-${key}="${k}" aria-pressed="${k===cur}">${v}</button>`).join('');
+const legend=o=>Object.entries(o).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('');
+const seg=(w,c,t)=>`<i style="width:${w}%;background:${c}" title="${t}: ${w}%"></i>`;
+function nav(){$('source').innerHTML=btns(names,'s',source);$('tabs').innerHTML=btns(tabs,'v',tab);for(const k in tabs)$(k).hidden=k!==tab}
+function heat(rows,keys,val,rgb){return '<tr><th>Brand'+keys.map(k=>`<th>${k}`).join('')+'</tr>'+rows.map(x=>`<tr><td>${x.brand}`+keys.map(k=>{const v=val(x,k);return `<td style="background:rgba(${rgb},${v==null?0:Math.min(v/60,.75)})">${v==null?'–':v+'%'}`}).join('')).join('')}
+function draw(d){
+  const by=Object.fromEntries(d.brands.map(x=>[x.brand,x])),t=d.total,feel=[...d.emotions,'Unclear'];
+  const all=d.names.map(n=>by[n]||{brand:n,n:0}).sort((a,b)=>pct(b.pos,b.n)-pct(a.pos,a.n));
+  const risk=Object.fromEntries(d.risk.map(x=>[x.brand,x])),r=risk[brand];
+  $('brands').innerHTML=d.names.map(n=>{const x=by[n]||{n:0},p=pct(x.pos,x.n);return `<button class="tank" data-b="${n}" aria-pressed="${n===brand}"><i style="height:${p}%"></i><span>${n}</span><span class="big">${x.n?p+'%':'–'}</span><span><small>${x.n.toLocaleString()} reviews</small></span>${risk[n].alerts.length?'<span class="neg lv">⚠ Risk up</span>':''}</button>`}).join('');
+  const top=d.topics.map(k=>[k,t['c_'+k]||0]).sort((a,b)=>b[1]-a[1]);
+  const rank=all.filter(x=>x.n>=50),place=rank.findIndex(x=>x.brand===brand)+1;
+  $('say').textContent=!t.n?`No reviews for ${brand} yet.`:`${pct(t.pos,t.n)}% of ${brand} reviews are positive and ${pct(t.neg,t.n)}% are negative. `+(place&&rank.length>1?`It ranks ${place} of ${rank.length} brands that have at least 50 reviews. `:'Too few reviews to rank it fairly. ')+(top[0][1]?`The most common complaint topic is ${top[0][0].toLowerCase()}.`:'');
+  $('title').textContent=brand+' at a glance';
+  $('stats').innerHTML=[['Reviews',t.n.toLocaleString(),''],['Positive',pct(t.pos,t.n)+'%','pos'],['Neutral',(t.n?100-pct(t.pos,t.n)-pct(t.neg,t.n):0)+'%',''],['Negative',pct(t.neg,t.n)+'%','neg'],['Average stars',num(t.rating),'']].map(x=>`<div><small>${x[0]}</small><div class="big ${x[2]}">${t.n?x[1]:'–'}</div></div>`).join('');
+  $('note').textContent=(t.oldest?`Reviews since ${new Date(t.oldest*1000).toLocaleDateString()}. `:'')+Object.entries(d.status).map(([k,v])=>`${names[k]}: ${v.note}`).join('. ');
+  $('trend').innerHTML=d.days.filter(x=>x.brand===brand).map(x=>`<div title="${x.d}: ${x.n} reviews, ${pct(x.pos,x.n)}% positive, ${pct(x.neg,x.n)}% negative"><s><b style="height:${pct(x.pos,x.n)}%;background:var(--up)"></b></s><s><b style="height:${pct(x.neg,x.n)}%;background:var(--down)"></b></s></div>`).join('')||'<span class="mute">No reviews yet.</span>';
+  $('complaints').innerHTML=t.neg?top.map(([k,v])=>`<div class="row"><span>${k}</span><div class="bar">${seg(pct(v,t.neg),'var(--down)',k)}</div><small>${pct(v,t.neg)}% (${v.toLocaleString()})</small></div>`).join(''):'<span class="mute">No negative reviews yet.</span>';
+  $('rank').innerHTML='<div class="legend">'+legend({Positive:'var(--up)',Neutral:'#b8c6c8',Negative:'var(--down)'})+'</div>'+all.map(x=>{const p=pct(x.pos,x.n),g=pct(x.neg,x.n);return `<div class="row"><b>${x.brand}</b><div class="bar">${x.n?seg(p,'var(--up)','Positive')+seg(100-p-g,'#b8c6c8','Neutral')+seg(g,'var(--down)','Negative'):''}</div><small>${x.n?p+'% of '+x.n.toLocaleString():'No data'}</small></div>`}).join('');
+  $('linekey').innerHTML=legend(col);
+  const ds=[...new Set(d.days.map(x=>x.d))].sort(),X=v=>40+(ds.length>1?ds.indexOf(v)*850/(ds.length-1):425),Y=p=>210-p*2;
+  $('lines').innerHTML='<svg viewBox="0 0 900 235" font-size="11" fill="currentColor">'+[0,25,50,75,100].map(p=>`<line x1="40" x2="890" y1="${Y(p)}" y2="${Y(p)}" stroke="#d5e5e3"/><text x="0" y="${Y(p)+4}">${p}%</text>`).join('')+d.names.map(n=>{const r=d.days.filter(x=>x.brand===n&&x.n>=5);return `<polyline fill="none" stroke="${col[n]}" stroke-width="${n===brand?4:1.5}" points="${r.map(x=>X(x.d)+','+Y(pct(x.pos,x.n))).join(' ')}"><title>${n}</title></polyline>`}).join('')+(ds.length?`<text x="40" y="230">${ds[0]}</text><text x="890" y="230" text-anchor="end">${ds.at(-1)}</text>`:'')+'</svg><small>Days with fewer than 5 reviews are left out. The selected brand is drawn thicker.</small>';
+  $('emoheat').innerHTML=heat(all,feel,(x,k)=>x.n?pct(x['e_'+k],x.n):null,'14,140,123');
+  $('topheat').innerHTML=heat(all,d.topics,(x,k)=>x.neg?pct(x['c_'+k],x.neg):null,'226,88,62');
+  $('etitle').textContent='How '+brand+' reviewers feel';
+  $('emo').innerHTML=feel.map(k=>`<button style="--c:${ecol[k]}" data-e="${k}" aria-pressed="${k===emotion}">${k}<span class="big">${t.n?pct(t['e_'+k],t.n)+'%':'–'}</span><small>${(t['e_'+k]||0).toLocaleString()} reviews</small></button>`).join('');
+  $('mix').innerHTML=feel.map(k=>seg(pct(t['e_'+k],t.n),ecol[k],k)).join('');$('emokey').innerHTML=legend(ecol);
+  const show=v=>v??'–',delta=x=>x.change==null?'–':x.change>0?'▲ '+x.change:x.change<0?'▼ '+-x.change:'No change';
+  const lv=x=>x.level?`<span class="lv ${x.level}">${x.level}</span>`:'Not enough data';
+  // the selected brand's alerts first, then the other brands'
+  const msgs=[r,...d.risk.filter(x=>x!==r)].flatMap(x=>x.alerts);
+  $('alert').hidden=!msgs.length;$('alert').innerHTML='<b>⚠ Reputation alerts</b>'+msgs.map(m=>`<p>${esc(m)}</p>`).join('');
+  $('reptitle').textContent=brand+' reputation';
+  $('rep').innerHTML=[['Reputation score',show(r.reputation)],['Risk score',show(r.risk)],['Risk level',lv(r)],['Risk change vs previous week',delta(r)]].map(x=>`<div><small>${x[0]}</small><div class="big">${x[1]}</div></div>`).join('');
+  $('risktable').innerHTML='<tr><th>Brand<th>Reputation<th>Risk<th>Level<th>Change'+[...d.risk].sort((a,b)=>(b.risk??-1)-(a.risk??-1)).map(x=>`<tr><td>${x.brand}<td>${show(x.reputation)}<td>${show(x.risk)}<td>${lv(x)}<td>${delta(x)}`).join('');
+  const l=d.latest.slice(0,20);
+  $('feed').innerHTML=d.latest.map(m=>`<div class="panel review ${m.label}"><small>${esc(m.author)}, ${names[m.source]}, ${m.rating}★, ${new Date(m.ts*1000).toLocaleString()}, feeling: ${m.emotion}</small><p>${esc(m.text)}</p></div>`).join('')||'<p class="mute">No matching reviews.</p>';
+}
+async function load(){
+  const key=brand+source+emotion;
+  try{const d=await (await fetch(`/api/data?brand=${brand}&source=${source}&emotion=${emotion}`)).json();if(key===brand+source+emotion)draw(d)}
+  catch(e){$('title').textContent='Cannot reach the server. Is app.py running?'}
+}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;brand=q.b||brand;source=q.s||source;tab=q.v||tab;if(q.e)emotion=q.e===emotion?'':q.e;nav();load()};
+nav();load();setInterval(load,15000);
+</script>
